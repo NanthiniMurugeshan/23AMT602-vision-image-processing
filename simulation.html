@@ -142,6 +142,11 @@
       color: var(--primary);
       font-size: 0.95rem;
     }
+    .kernel-cell.hl {
+      background: #fef3c7;
+      border: 2px solid #d97706;
+      color: #92400e;
+    }
     .kernel-grid {
       display: grid;
       grid-template-columns: repeat(3, 64px);
@@ -338,12 +343,12 @@
     compute();
   }
 
-  function renderKernel(labels) {
+  function renderKernel(labels, highlight) {
     const kGrid = document.getElementById('kernelGrid');
     kGrid.innerHTML = '';
-    labels.forEach(lbl => {
+    labels.forEach((lbl, i) => {
       const div = document.createElement('div');
-      div.className = 'kernel-cell';
+      div.className = 'kernel-cell' + (i === highlight ? ' hl' : '');
       div.textContent = lbl;
       kGrid.appendChild(div);
     });
@@ -369,10 +374,9 @@
 
     } else if (currentFilter === 'median') {
       document.getElementById('kernelTitle').textContent = '3×3 Median Operation';
-      document.getElementById('kernelDesc').textContent = 'Sorts all 9 pixels and selects the middle (5th) value.';
-      renderKernel(['Sort','All','9','Pick','5th','Val','(No','Fixed','Mask)']);
-
+      document.getElementById('kernelDesc').textContent = 'No fixed mask: the 9 pixels sorted in ascending order (read left to right, top to bottom). The highlighted 5th value is the output.';
       const sorted = [...pixels].sort((a, b) => a - b);
+      renderKernel(sorted.map(String), 4);
       rawOut = sorted[4];
       finalOut = clamp(rawOut);
       const formatted = sorted.map((v, i) => i === 4 ? `[${v}]` : `${v}`).join(', ');
